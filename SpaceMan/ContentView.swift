@@ -133,14 +133,16 @@ struct ContentView: View {
         )
     }
 
-    /// Selects the item and, if it has anything inside, makes it the chart's centre.
+    /// Selects the item and makes it the chart's centre, or its folder's if it has nothing inside.
     private func open(_ item: StorageItem, in scene: ChartScene) {
         selection = item.id
-        guard item.children != nil, let lineage = scene.items.lineage(to: item.id) else { return }
+        guard let lineage = scene.items.lineage(to: item.id) else { return }
+        let focusPath = item.children == nil ? Array(lineage.dropLast()) : lineage
+        guard focusPath != chart.focusPath else { return }
         chart.hovered = nil
         chart.highlightedRowID = nil
         withAnimation {
-            chart.focusPath = lineage
+            chart.focusPath = focusPath
         }
     }
 

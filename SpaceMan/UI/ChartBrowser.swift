@@ -110,7 +110,7 @@ struct ChartBrowser: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Breadcrumbs(rootTitle: scene.rootTitle, trail: scene.trail, navigate: navigate)
+            Breadcrumbs(rootTitle: scene.rootTitle, trail: scene.trail, leaf: selectedLeaf, navigate: navigate)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
             Divider()
@@ -139,11 +139,17 @@ struct ChartBrowser: View {
             .onTapGesture(perform: deselect)
         }
     }
+
+    private var selectedLeaf: StorageItem? {
+        (scene.trail.last?.children ?? scene.items).first { $0.id == selection && $0.children == nil }
+    }
 }
 
 private struct Breadcrumbs: View {
     let rootTitle: String
     let trail: [StorageItem]
+    /// A selected item with nothing inside, which can't be the chart's centre.
+    let leaf: StorageItem?
     let navigate: (_ depth: Int) -> Void
 
     var body: some View {
@@ -156,6 +162,12 @@ private struct Breadcrumbs: View {
                         .foregroundStyle(.tertiary)
                     crumb(item.title, depth: index + 1)
                 }
+                if let leaf {
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                    Text(leaf.title).fontWeight(.semibold)
+                }
             }
             .lineLimit(1)
         }
@@ -167,7 +179,7 @@ private struct Breadcrumbs: View {
 
     @ViewBuilder
     private func crumb(_ title: String, depth: Int) -> some View {
-        if depth == trail.count {
+        if depth == trail.count, leaf == nil {
             Text(title).fontWeight(.semibold)
         } else {
             Button(title) { navigate(depth) }
