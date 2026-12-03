@@ -21,7 +21,8 @@ struct ContentView: View {
                         contents: inspection.contents,
                         highlightedRowID: $chart.highlightedRowID,
                         cleanup: model.cleanup,
-                        open: inspection.open
+                        open: inspection.open,
+                        back: inspection.back
                     )
                     .frame(maxHeight: .infinity)
                     if let item = inspection.subject?.item,
@@ -109,28 +110,58 @@ struct ContentView: View {
             return Inspection(
                 subject: selectedItem.map(InspectorSubject.item),
                 contents: (selectedItem?.children ?? []).sortedBySize.map { ContentsRow(item: $0) },
-                open: nil
+                open: nil,
+                back: listBack
             )
         }
         if let hovered = chart.hovered {
             return switch hovered.content {
             case let .item(item):
-                Inspection(subject: .item(item), contents: scene.rows(for: item.children ?? []), open: nil)
+                Inspection(
+                    subject: .item(item), contents: scene.rows(for: item.children ?? []), open: nil, back: nil
+                )
             case .unlisted, .freeSpace:
                 Inspection(
-                    subject: .summary(title: hovered.content.title, size: hovered.content.size), contents: [], open: nil
+                    subject: .summary(title: hovered.content.title, size: hovered.content.size), contents: [], open: nil,
+                    back: nil
                 )
             }
         }
         let open = { (item: StorageItem) in self.open(item, in: scene) }
         if let item = selectedItem ?? scene.trail.last {
-            return Inspection(subject: .item(item), contents: scene.rows(for: item.children ?? []), open: open)
+            return Inspection(
+                subject: .item(item), contents: scene.rows(for: item.children ?? []), open: open,
+                back: chartBack(in: scene)
+            )
         }
         return Inspection(
             subject: .summary(title: scene.rootTitle, size: scene.rootSize),
             contents: scene.rows(for: scene.items) + scene.extraRows,
-            open: open
+            open: open,
+            back: nil
         )
+    }
+
+    /// Back from a selected leaf is to its folder, which the chart is already centred on.
+    private func chartBack(in scene: ChartScene) -> InspectorBack? {
+        if let selection, selection != scene.trail.last?.id {
+            return InspectorBack(title: scene.title) { navigate(toDepth: scene.trail.count, in: scene) }
+        }
+        guard !scene.trail.isEmpty else { return nil }
+        let depth = scene.trail.count - 1
+        return InspectorBack(title: depth == 0 ? scene.rootTitle : scene.trail[depth - 1].title) {
+            navigate(toDepth: depth, in: scene)
+        }
+    }
+
+    private var listBack: InspectorBack? {
+        guard let result = model.result, let selection,
+              let lineage = items(in: result).lineage(to: selection)
+        else { return nil }
+        guard let parentID = lineage.dropLast().last, let parent = items(in: result).item(withID: parentID) else {
+            return nil
+        }
+        return InspectorBack(title: parent.title) { self.selection = parent.id }
     }
 
     /// Selects the item and makes it the chart's centre, or its folder's if it has nothing inside.
@@ -221,6 +252,7 @@ private struct Inspection {
     let subject: InspectorSubject?
     let contents: [ContentsRow]
     let open: ((StorageItem) -> Void)?
+    let back: InspectorBack?
 }
 
 /// Shown modally so nothing, including the Clean Up list, can change while items are being removed.

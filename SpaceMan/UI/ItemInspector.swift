@@ -16,12 +16,19 @@ extension InspectorSubject {
     }
 }
 
+/// Goes up one level from what the inspector shows, to the named parent.
+struct InspectorBack {
+    let title: String
+    let action: () -> Void
+}
+
 struct ItemInspector: View {
     let subject: InspectorSubject?
     let contents: [ContentsRow]
     @Binding var highlightedRowID: String?
     let cleanup: CleanupList
     let open: ((StorageItem) -> Void)?
+    let back: InspectorBack?
 
     var body: some View {
         if let subject {
@@ -29,7 +36,7 @@ struct ItemInspector: View {
                 VStack(alignment: .leading, spacing: 16) {
                     switch subject {
                     case let .item(item):
-                        ItemHeading(item: item)
+                        ItemHeading(item: item, back: back)
                         size(item.size)
                         ItemDetails(item: item)
                     case let .summary(title, size):
@@ -60,15 +67,24 @@ struct ItemInspector: View {
 
 struct ItemHeading: View {
     let item: StorageItem
+    var back: InspectorBack?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(item.category.title, systemImage: item.category.symbol)
                 .font(.caption)
                 .foregroundStyle(item.category.colour)
-            Text(item.title)
-                .font(.title3.bold())
-                .textSelection(.enabled)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if let back {
+                    Button("Back to \(back.title)", systemImage: "chevron.left", action: back.action)
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .help("Back to \(back.title)")
+                }
+                Text(item.title)
+                    .font(.title3.bold())
+                    .textSelection(.enabled)
+            }
             if let subtitle = item.subtitle {
                 Text(subtitle)
                     .foregroundStyle(.secondary)
