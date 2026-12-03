@@ -25,7 +25,7 @@ struct StorageTable: View {
     let mode: StorageViewMode
     let totalUsed: Int64
     @Binding var selection: StorageItem.ID?
-    @State private var expanded: Set<StorageItem.ID> = []
+    @Binding var expanded: Set<StorageItem.ID>
     @State private var sortOrder = [StorageSort.largestFirst]
     @SceneStorage("categoryColumns") private var categoryColumns = TableColumnCustomization<StorageItem>()
     @SceneStorage("folderColumns") private var folderColumns = TableColumnCustomization<StorageItem>()
@@ -85,10 +85,11 @@ struct StorageTable: View {
         .focused($isFocused)
         .onAppear {
             isFocused = true
-            revealSelection()
+            scrollToSelection()
         }
         .onChange(of: selection) {
             NSApp.keyWindow?.reclaimFocusForTable()
+            scrollToSelection()
         }
         .onKeyPress(.space) {
             guard let selection else { return .ignored }
@@ -118,11 +119,8 @@ struct StorageTable: View {
         items.map(\.size).max() ?? 0
     }
 
-    /// Opens the selection's ancestors, and the selection itself if it has anything inside, then scrolls to it.
-    private func revealSelection() {
-        guard let selection, let lineage = items.lineage(to: selection) else { return }
-        let isLeaf = items.item(withID: selection)?.children == nil
-        expanded.formUnion(isLeaf ? lineage.dropLast() : lineage[...])
+    /// Waits for rows expanded alongside the selection to load.
+    private func scrollToSelection() {
         DispatchQueue.main.async {
             NSApp.keyWindow?.scrollTableToSelection()
         }

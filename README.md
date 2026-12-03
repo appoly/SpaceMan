@@ -43,8 +43,8 @@ DerivedData, SwiftPM caches and several versioned Xcodes. A folder-size tool tel
   its free space as the circle, coloured by category at the top of the categories view. Click a segment to open it, then use
   the trail above the chart or click the middle to go back up. The inspector follows the pointer around the chart.
   Switching between the chart and the list keeps the level you've opened.
-- **Contents at a glance.** The inspector lists what's inside the selected item, largest first, with a chevron beside
-  its name to go up a level.
+- **Contents at a glance.** The inspector lists what's inside the selected item, largest first; click one to open it,
+  or the chevron beside the name to go up a level.
 - **Sortable.** Click a column heading to sort by name, location or size. Each folder's contents sort on their
   own, so nothing leaves its parent.
 - **Clean Up.** Tick items to build a list with a running total, or right-click a parent and choose **Select All

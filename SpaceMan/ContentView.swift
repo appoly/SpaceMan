@@ -8,6 +8,7 @@ struct ContentView: View {
     @AppStorage("viewMode") private var mode = StorageViewMode.categories
     @AppStorage("presentation") private var presentation = StoragePresentation.list
     @State private var chart = ChartState()
+    @State private var expanded: Set<StorageItem.ID> = []
 
     var body: some View {
         let scene = chartScene
@@ -45,6 +46,8 @@ struct ContentView: View {
             .onChange(of: mode) {
                 selection = selection.flatMap { model.result?.equivalentID(of: $0, in: mode) }
                 chart.focusPath = []
+                expanded = []
+                revealInTable(selectedItem)
             }
             .onChange(of: presentation) {
                 carryDepthAcross()
@@ -113,7 +116,10 @@ struct ContentView: View {
             return Inspection(
                 subject: selectedItem.map(InspectorSubject.item),
                 contents: (selectedItem?.children ?? []).sortedBySize.map { ContentsRow(item: $0) },
-                open: nil,
+                open: { item in
+                    selection = item.id
+                    revealInTable(item)
+                },
                 back: listBack
             )
         }
@@ -125,8 +131,8 @@ struct ContentView: View {
                 )
             case .unlisted, .freeSpace:
                 Inspection(
-                    subject: .summary(title: hovered.content.title, size: hovered.content.size), contents: [], open: nil,
-                    back: nil
+                    subject: .summary(title: hovered.content.title, size: hovered.content.size),
+                    contents: [], open: nil, back: nil
                 )
             }
         }
@@ -167,7 +173,7 @@ struct ContentView: View {
         return InspectorBack(title: parent.title) { self.selection = parent.id }
     }
 
-    /// The table opens out to its selection when it appears, so the chart's level becomes the selection and back.
+    /// The chart's level becomes the table's selection, and the table's selection the chart's level.
     private func carryDepthAcross() {
         guard let result = model.result else { return }
         let items = items(in: result)
@@ -176,11 +182,20 @@ struct ContentView: View {
             if selection == nil, let id = chart.focusPath.last, items.item(withID: id) != nil {
                 selection = id
             }
+            revealInTable(selectedItem)
         case .chart:
             chart.hovered = nil
             chart.highlightedRowID = nil
             chart.focusPath = selectedItem.flatMap { focusPath(for: $0, in: items) } ?? []
         }
+    }
+
+    /// Opens the table out to the item, and opens the item too if it has anything inside, like the chart.
+    private func revealInTable(_ item: StorageItem?) {
+        guard let result = model.result, let item, let path = focusPath(for: item, in: items(in: result)) else {
+            return
+        }
+        expanded.formUnion(path)
     }
 
     /// An item with nothing inside can't be the chart's centre, so its folder is instead.
@@ -256,6 +271,7 @@ struct ContentView: View {
                         mode: mode,
                         totalUsed: result.capacity?.used ?? result.categories.reduce(0) { $0 + $1.size },
                         selection: $selection,
+                        expanded: $expanded,
                         cleanup: model.cleanup
                     )
                 }
