@@ -46,6 +46,9 @@ struct ContentView: View {
                 selection = selection.flatMap { model.result?.equivalentID(of: $0, in: mode) }
                 chart.focusPath = []
             }
+            .onChange(of: presentation) {
+                carryDepthAcross()
+            }
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Picker("View", selection: $mode) {
@@ -164,12 +167,32 @@ struct ContentView: View {
         return InspectorBack(title: parent.title) { self.selection = parent.id }
     }
 
+    /// The table opens out to its selection when it appears, so the chart's level becomes the selection and back.
+    private func carryDepthAcross() {
+        guard let result = model.result else { return }
+        let items = items(in: result)
+        switch presentation {
+        case .list:
+            if selection == nil, let id = chart.focusPath.last, items.item(withID: id) != nil {
+                selection = id
+            }
+        case .chart:
+            chart.hovered = nil
+            chart.highlightedRowID = nil
+            chart.focusPath = selectedItem.flatMap { focusPath(for: $0, in: items) } ?? []
+        }
+    }
+
+    /// An item with nothing inside can't be the chart's centre, so its folder is instead.
+    private func focusPath(for item: StorageItem, in items: [StorageItem]) -> [StorageItem.ID]? {
+        guard let lineage = items.lineage(to: item.id) else { return nil }
+        return item.children == nil ? Array(lineage.dropLast()) : lineage
+    }
+
     /// Selects the item and makes it the chart's centre, or its folder's if it has nothing inside.
     private func open(_ item: StorageItem, in scene: ChartScene) {
         selection = item.id
-        guard let lineage = scene.items.lineage(to: item.id) else { return }
-        let focusPath = item.children == nil ? Array(lineage.dropLast()) : lineage
-        guard focusPath != chart.focusPath else { return }
+        guard let focusPath = focusPath(for: item, in: scene.items), focusPath != chart.focusPath else { return }
         chart.hovered = nil
         chart.highlightedRowID = nil
         withAnimation {

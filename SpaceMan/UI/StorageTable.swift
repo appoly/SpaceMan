@@ -83,7 +83,10 @@ struct StorageTable: View {
         .background(TableViewConfigurator())
         .id(mode)
         .focused($isFocused)
-        .onAppear { isFocused = true }
+        .onAppear {
+            isFocused = true
+            revealSelection()
+        }
         .onChange(of: selection) {
             NSApp.keyWindow?.reclaimFocusForTable()
         }
@@ -113,6 +116,16 @@ struct StorageTable: View {
 
     private var largestTopLevelSize: Int64 {
         items.map(\.size).max() ?? 0
+    }
+
+    /// Opens the selection's ancestors, and the selection itself if it has anything inside, then scrolls to it.
+    private func revealSelection() {
+        guard let selection, let lineage = items.lineage(to: selection) else { return }
+        let isLeaf = items.item(withID: selection)?.children == nil
+        expanded.formUnion(isLeaf ? lineage.dropLast() : lineage[...])
+        DispatchQueue.main.async {
+            NSApp.keyWindow?.scrollTableToSelection()
+        }
     }
 
     /// Items with children expand or collapse; leaves reveal themselves in Finder instead.

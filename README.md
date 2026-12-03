@@ -42,6 +42,7 @@ DerivedData, SwiftPM caches and several versioned Xcodes. A folder-size tool tel
 - **Chart view.** Flip the second toolbar switch to see either view as a sunburst chart, with the whole disk and
   its free space as the circle, coloured by category at the top of the categories view. Click a segment to open it, then use
   the trail above the chart or click the middle to go back up. The inspector follows the pointer around the chart.
+  Switching between the chart and the list keeps the level you've opened.
 - **Contents at a glance.** The inspector lists what's inside the selected item, largest first, with a chevron beside
   its name to go up a level.
 - **Sortable.** Click a column heading to sort by name, location or size. Each folder's contents sort on their

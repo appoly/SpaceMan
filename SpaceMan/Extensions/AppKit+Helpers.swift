@@ -22,6 +22,11 @@ extension NSWindow {
         else { return }
         makeFirstResponder(table)
     }
+
+    func scrollTableToSelection() {
+        guard let table = contentView?.firstDescendant(ofType: NSTableView.self), table.selectedRow >= 0 else { return }
+        table.scrollRowToVisible(table.selectedRow)
+    }
 }
 
 extension NSView {
