@@ -29,7 +29,7 @@ DerivedData, SwiftPM caches and several versioned Xcodes. A folder-size tool tel
 
 ## Features
 
-- **Grouped by concept.** Space is sorted into categories like *iOS & Apple development*, *AI models & tools*,
+- **Grouped by concept.** Space is sorted into categories like *Apple development*, *AI models & tools*,
   *Other developer tools*, *Applications*, *Web browsers* and *macOS*, each broken down into the things inside it.
 - **Friendly names from real metadata.** `af14d04f….asset` becomes *iOS 26.5 (23F77)*, a simulator's UUID folder
   becomes *iPhone 17 Pro · iOS 26.5*, and `MyApp-dptsbos…` in DerivedData becomes the project it was built from.
@@ -60,7 +60,7 @@ DerivedData, SwiftPM caches and several versioned Xcodes. A folder-size tool tel
 
 | Category | Examples |
 | --- | --- |
-| iOS & Apple development | Xcode installs, simulator runtimes and devices, device support, DerivedData, project `build`/`.build` folders, archives, SwiftPM and CocoaPods caches, device install caches, CoreDevice data |
+| Apple development | Xcode installs, simulator runtimes and devices, device support, DerivedData, project `build`/`.build` folders, archives, SwiftPM and CocoaPods caches, device install caches, CoreDevice data |
 | AI models & tools | Claude desktop and Claude Code, ChatGPT and Codex, OpenCode, Ollama, LM Studio, Hugging Face models, Chrome's Gemini Nano, Apple Intelligence and Siri assets |
 | Web development | npm, pnpm, Yarn, Bun, Deno, nvm, Composer, Herd, project `build` folders |
 | Other developer tools | Homebrew, pip, uv, conda, Rust, Go, Ruby, Docker, VS Code, JetBrains |

@@ -17,7 +17,7 @@ nonisolated enum StorageCategory: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .appleDevelopment: "iOS & Apple development"
+        case .appleDevelopment: "Apple development"
         case .androidDevelopment: "Android development"
         case .webDevelopment: "Web development"
         case .aiTools: "AI models & tools"
