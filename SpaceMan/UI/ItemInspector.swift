@@ -20,6 +20,7 @@ struct ItemInspector: View {
     let subject: InspectorSubject?
     let contents: [ContentsRow]
     @Binding var highlightedRowID: String?
+    let cleanup: CleanupList
     let open: ((StorageItem) -> Void)?
 
     var body: some View {
@@ -37,7 +38,7 @@ struct ItemInspector: View {
                         self.size(size)
                     }
                     if !contents.isEmpty {
-                        ContentsList(rows: contents, highlightedID: $highlightedRowID, open: open)
+                        ContentsList(rows: contents, highlightedID: $highlightedRowID, cleanup: cleanup, open: open)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -27,6 +27,7 @@ extension ContentsRow {
 struct ContentsList: View {
     let rows: [ContentsRow]
     @Binding var highlightedID: String?
+    let cleanup: CleanupList
     /// `nil` when rows can't be opened, such as while the inspector follows the pointer around the chart.
     let open: ((StorageItem) -> Void)?
 
@@ -38,11 +39,16 @@ struct ContentsList: View {
                 .font(.headline)
                 .padding(.bottom, 6)
             ForEach(items) { row in
-                if let item = row.item, let open {
-                    Button { open(item) } label: { label(for: row) }
-                        .buttonStyle(.plain)
-                } else {
-                    label(for: row)
+                if let item = row.item {
+                    Group {
+                        if let open {
+                            Button { open(item) } label: { label(for: row) }
+                                .buttonStyle(.plain)
+                        } else {
+                            label(for: row)
+                        }
+                    }
+                    .contextMenu { ItemMenuItems(item: item, cleanup: cleanup) }
                 }
             }
             if !others.isEmpty {

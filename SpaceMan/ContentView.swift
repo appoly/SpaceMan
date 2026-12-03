@@ -20,6 +20,7 @@ struct ContentView: View {
                         subject: inspection.subject,
                         contents: inspection.contents,
                         highlightedRowID: $chart.highlightedRowID,
+                        cleanup: model.cleanup,
                         open: inspection.open
                     )
                     .frame(maxHeight: .infinity)
