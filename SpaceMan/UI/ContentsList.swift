@@ -66,6 +66,7 @@ struct ContentsList: View {
                     .frame(width: 8, height: 8)
             }
             Text(row.title)
+                .strikethrough(row.item.map(cleanup.includes) ?? false)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .foregroundStyle(row.isMuted ? .secondary : .primary)

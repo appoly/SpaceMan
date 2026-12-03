@@ -20,11 +20,19 @@ struct SunburstChart: View {
     var body: some View {
         GeometryReader { proxy in
             let rings = RingGeometry(size: proxy.size, depth: layout.depth)
+            let markedIDs = markedForCleanup
             Canvas { context, _ in
                 let separator = Color(nsColor: .windowBackgroundColor)
                 for segment in layout.segments {
                     let path = rings.path(for: segment)
                     context.fill(path, with: .color(segment.colour(palette: palette, hueSpan: layout.itemsEnd)))
+                    if markedIDs.contains(segment.id) {
+                        var hatched = context
+                        hatched.clip(to: path)
+                        hatched.stroke(
+                            .hatching(in: path.boundingRect), with: .color(separator.opacity(0.8)), lineWidth: 1.5
+                        )
+                    }
                     if segment.id == highlightedID {
                         context.fill(path, with: .color(.white.opacity(0.3)))
                     }
@@ -74,6 +82,27 @@ struct SunburstChart: View {
         }
         .accessibilityElement()
         .accessibilityLabel("Chart of \(title)")
+    }
+
+    /// Read outside the canvas so changes to the Clean Up list redraw it.
+    private var markedForCleanup: Set<SunburstSegment.ID> {
+        Set(layout.segments.compactMap { segment in
+            segment.content.item.flatMap { cleanup.includes($0) ? segment.id : nil }
+        })
+    }
+}
+
+private extension Path {
+    /// Diagonal stripes aligned to the view rather than the rect, so neighbouring segments' stripes line up.
+    static func hatching(in rect: CGRect, spacing: CGFloat = 6) -> Path {
+        var path = Path()
+        var offset = ((rect.minX - rect.maxY) / spacing).rounded(.down) * spacing
+        while offset <= rect.maxX - rect.minY {
+            path.move(to: CGPoint(x: offset + rect.minY, y: rect.minY))
+            path.addLine(to: CGPoint(x: offset + rect.maxY, y: rect.maxY))
+            offset += spacing
+        }
+        return path
     }
 }
 

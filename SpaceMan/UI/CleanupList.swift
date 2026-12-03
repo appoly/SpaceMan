@@ -94,6 +94,15 @@ final class CleanupList {
         return .excluded
     }
 
+    /// Whether a clean-up would remove the item, either directly or with an enclosing folder.
+    func includes(_ item: StorageItem) -> Bool {
+        guard let path = item.path else { return false }
+        switch inclusion(of: path) {
+        case .included, .includedViaAncestor: return true
+        case .excluded: return false
+        }
+    }
+
     func toggle(_ item: StorageItem) {
         guard let path = item.path else { return }
         switch inclusion(of: path) {

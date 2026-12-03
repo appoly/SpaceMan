@@ -227,6 +227,7 @@ private struct NameCell: View {
                 .frame(width: 14)
             ItemIcon(item: item, mode: mode)
             Text(item.title)
+                .strikethrough(cleanup.includes(item))
                 .fontWeight(item.kind == .category ? .semibold : .regular)
                 .foregroundStyle(item.kind == .remainder ? .secondary : .primary)
             if let subtitle = item.subtitle {
