@@ -59,14 +59,15 @@ struct ContentsList: View {
     }
 
     private func label(for row: ContentsRow) -> some View {
-        HStack(spacing: 8) {
+        let isIncluded = row.item.map(cleanup.includes) ?? false
+        return HStack(spacing: 8) {
             if let colour = row.colour {
                 Circle()
                     .fill(colour)
                     .frame(width: 8, height: 8)
             }
             Text(row.title)
-                .strikethrough(row.item.map(cleanup.includes) ?? false)
+                .strikethrough(isIncluded)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .foregroundStyle(row.isMuted ? .secondary : .primary)
@@ -75,6 +76,7 @@ struct ContentsList: View {
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
         }
+        .fadedForCleanup(isIncluded)
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
         .background(.selection.opacity(row.id == highlightedID ? 0.4 : 0), in: .rect(cornerRadius: 4))

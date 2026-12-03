@@ -25,8 +25,10 @@ struct SunburstChart: View {
                 let separator = Color(nsColor: .windowBackgroundColor)
                 for segment in layout.segments {
                     let path = rings.path(for: segment)
-                    context.fill(path, with: .color(segment.colour(palette: palette, hueSpan: layout.itemsEnd)))
-                    if markedIDs.contains(segment.id) {
+                    let isMarked = markedIDs.contains(segment.id)
+                    let colour = segment.colour(palette: palette, hueSpan: layout.itemsEnd)
+                    context.fill(path, with: .color(isMarked ? colour.opacity(CleanupList.includedOpacity) : colour))
+                    if isMarked {
                         var hatched = context
                         hatched.clip(to: path)
                         hatched.stroke(

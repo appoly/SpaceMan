@@ -223,6 +223,17 @@ struct CleanupActions: View {
     }
 }
 
+extension View {
+    /// Fades what a clean-up would remove, matching the chart's faded segments.
+    func fadedForCleanup(_ isIncluded: Bool) -> some View {
+        opacity(isIncluded ? CleanupList.includedOpacity : 1)
+    }
+}
+
+extension CleanupList {
+    static let includedOpacity = 0.3
+}
+
 /// An item's context menu, shared by the table and the chart.
 struct ItemMenuItems: View {
     let item: StorageItem

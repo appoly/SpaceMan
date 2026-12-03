@@ -49,6 +49,7 @@ struct StorageTable: View {
                     Text(item.identifiedAs ?? "")
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .fadedForCleanup(cleanup.includes(item))
                 }
                 .width(min: 100, ideal: 280)
                 .customizationID("identifiedAs")
@@ -57,6 +58,7 @@ struct StorageTable: View {
 
             TableColumn("Location", sortUsing: StorageSort(column: .location, order: .forward)) { item in
                 LocationCell(item: item)
+                    .fadedForCleanup(cleanup.includes(item))
             }
             .width(min: 100, ideal: 280)
             .customizationID("location")
@@ -70,6 +72,7 @@ struct StorageTable: View {
                     totalUsed: totalUsed,
                     excludesItemsListedSeparately: cleanup.excludesItemsListedSeparately(item)
                 )
+                .fadedForCleanup(cleanup.includes(item))
             }
             .width(120)
             .customizationID("size")
@@ -225,21 +228,24 @@ private struct NameCell: View {
         HStack(spacing: 6) {
             CleanupCheckbox(item: item, cleanup: cleanup)
                 .frame(width: 14)
-            ItemIcon(item: item, mode: mode)
-            Text(item.title)
-                .strikethrough(cleanup.includes(item))
-                .fontWeight(item.kind == .category ? .semibold : .regular)
-                .foregroundStyle(item.kind == .remainder ? .secondary : .primary)
-            if let subtitle = item.subtitle {
-                Text(subtitle)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+            HStack(spacing: 6) {
+                ItemIcon(item: item, mode: mode)
+                Text(item.title)
+                    .strikethrough(cleanup.includes(item))
+                    .fontWeight(item.kind == .category ? .semibold : .regular)
+                    .foregroundStyle(item.kind == .remainder ? .secondary : .primary)
+                if let subtitle = item.subtitle {
+                    Text(subtitle)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                if item.flagCount > 0 {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                        .help(item.flags.first ?? "Contains items needing attention")
+                }
             }
-            if item.flagCount > 0 {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .help(item.flags.first ?? "Contains items needing attention")
-            }
+            .fadedForCleanup(cleanup.includes(item))
         }
         .lineLimit(1)
     }
